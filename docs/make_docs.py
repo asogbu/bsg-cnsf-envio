@@ -90,8 +90,8 @@ Si no la tienes, se descarga en el SEIVE: <b>Perfil → Llave</b>.</li>
 <h2>2 · Cada vez que haya que enviar un anexo</h2>
 <ol class="steps">
 <li><b>Arrastra el PDF</b> a la ventana (o haz clic en el recuadro y elígelo).</li>
-<li><b>Revisa los datos</b> que aparecen: <i>Trámite</i>, <i>RFC</i> y <i>Fecha</i> (la fecha del aviso a la CNSF, en formato AAAAMMDD, por ejemplo <span class="f">20261222</span>).
-Si el PDF ya se llama <span class="f">A32_10_6POLIZ…</span> o <span class="f">A32_11_1AVISO…</span>, se llenan solos.
+<li><b>Revisa los datos</b> que aparecen: <i>Trámite</i>, <i>RFC</i> y <i>Fecha del aviso</i> (la fecha del aviso a la CNSF, por ejemplo <span class="f">22/12/2026</span>;
+cámbiala con las flechas o escribiendo el día, el mes y el año). Si el PDF ya se llama <span class="f">A32_10_6POLIZ…</span> o <span class="f">A32_11_1AVISO…</span>, se llenan solos.
 La primera vez, el programa te pedirá la <b>llave privada</b>: selecciónala y listo, no vuelve a preguntar.</li>
 <li>Pulsa <b>“Generar archivo cifrado”</b>.</li>
 </ol>
@@ -124,12 +124,11 @@ La primera vez, el programa te pedirá la <b>llave privada</b>: selecciónala y 
 <table>
 <tr><th style="width:36%">Qué ves</th><th>Qué hacer</th></tr>
 <tr><td>“El RFC debe tener 12 caracteres”</td><td>Revisa que el RFC esté completo y sin espacios.</td></tr>
-<tr><td>“La fecha debe tener formato AAAAMMDD”</td><td>Escríbela con 8 números, por ejemplo <span class="f">20261222</span>.</td></tr>
 <tr><td>“Ya existe… ¿Deseas reemplazarlo?”</td><td>Ya generaste ese archivo antes. Elige <b>Sí</b> si es el mismo envío.</td></tr>
 <tr><td>“Ese archivo no es una llave PRIVADA”</td><td>Seleccionaste la llave equivocada (quizá la pública). Usa la privada de la empresa.</td></tr>
 <tr><td>El SEIVE dice que el nombre del archivo es incorrecto</td><td>Revisa que la <b>fecha de corte</b> del SEIVE sea la misma que la del nombre del archivo.</td></tr>
 <tr><td>Llegó un <span class="f">.zip.rec</span></td><td>Quita <span class="f">.rec</span> al nombre, ábrelo, lee las causas, corrige el PDF y genera el archivo de nuevo.</td></tr>
-<tr><td>Cualquier otro error</td><td>Toma una captura de pantalla y escribe a soporte (abajo).</td></tr>
+<tr><td>Un mensaje de error con el botón <b>“Mostrar registro”</b></td><td>Pulsa el botón: se muestra un archivo <span class="f">error.log</span>. Mándalo a soporte (abajo) junto con una captura de pantalla.</td></tr>
 </table>
 
 <h2>Seguridad</h2>

@@ -1,4 +1,6 @@
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
@@ -6,9 +8,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
@@ -55,7 +63,7 @@ final class Core {
     /** Returns the parts of a PDF name that already follows the CNSF format, or null. */
     static ParsedName parseFileName(String name) {
         Matcher m = PDF_NAME.matcher(name);
-        if (!m.matches()) return null;
+        if (!m.matches() || validate(m.group(2), m.group(3)) != null) return null;
         Filing f = m.group(1).startsWith("10_6") ? Filing.A_10_6 : Filing.A_11_1;
         return new ParsedName(f, m.group(2), m.group(3));
     }
@@ -73,6 +81,47 @@ final class Core {
             return "La fecha debe tener formato AAAAMMDD y ser una fecha real (ej. 20261222).";
         }
         return null;
+    }
+
+    /** The date picker works with java.util.Date; file names use YYYYMMDD. Both directions use the local zone. */
+    static String toYyyymmdd(Date d) {
+        return d.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().format(DateTimeFormatter.BASIC_ISO_DATE);
+    }
+
+    static Date toDate(String yyyymmdd) {
+        return Date.from(LocalDate.parse(yyyymmdd, DateTimeFormatter.BASIC_ISO_DATE)
+                .atStartOfDay(ZoneId.systemDefault()).toInstant());
+    }
+
+    /** Command that opens the file manager with the file selected, or null when the OS has no such command. */
+    static List<String> revealCommand(String osName, Path file) {
+        String os = osName.toLowerCase();
+        if (os.contains("mac")) return Arrays.asList("open", "-R", file.toString());
+        if (os.contains("win")) return Arrays.asList("explorer.exe", "/select,", file.toString());
+        return null;
+    }
+
+    /** One line describing the machine, for support: OS, architecture and Java version. */
+    static String environment() {
+        return System.getProperty("os.name", "?") + " " + System.getProperty("os.version", "") + " "
+                + System.getProperty("os.arch", "") + " · Java " + System.getProperty("java.version", "?");
+    }
+
+    /** Appends the error to logs/error.log in the user data directory (capped at ~100 KB). Returns the file, or null. */
+    static Path writeErrorLog(String version, Throwable error) {
+        try {
+            Path dir = userDir().resolve("logs");
+            Files.createDirectories(dir);
+            Path log = dir.resolve("error.log");
+            if (Files.exists(log) && Files.size(log) > 100_000) Files.delete(log);
+            StringWriter trace = new StringWriter();
+            error.printStackTrace(new PrintWriter(trace));
+            String entry = "=== " + LocalDateTime.now() + " | EnvioCNSF " + version + " | " + environment() + "\n" + trace + "\n";
+            Files.write(log, entry.getBytes(StandardCharsets.UTF_8), StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            return log;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /** Directory holding the app jar (read-only when macOS translocates a downloaded app). */

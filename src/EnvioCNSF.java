@@ -12,6 +12,7 @@ import java.awt.datatransfer.DataFlavor;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URI;
@@ -20,6 +21,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Date;
 import java.util.List;
 import java.util.Properties;
 import javax.swing.BorderFactory;
@@ -35,7 +37,9 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JSpinner;
 import javax.swing.JTextField;
+import javax.swing.SpinnerDateModel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
@@ -60,7 +64,7 @@ public class EnvioCNSF extends JFrame {
     private final JLabel dropZone = new JLabel("", SwingConstants.CENTER);
     private final JComboBox<Core.Filing> filing = new JComboBox<>(Core.Filing.values());
     private final JTextField rfcField = new JTextField(14);
-    private final JTextField dateField = new JTextField(10);
+    private final JSpinner dateSpinner = new JSpinner(new SpinnerDateModel());
     private final JLabel status = new JLabel(" ");
     private final JButton generateButton = new JButton("Generar archivo cifrado");
     private Path pdf;
@@ -77,7 +81,10 @@ public class EnvioCNSF extends JFrame {
         });
 
         rfcField.setText(loadRfc());
-        dateField.setText(LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE));
+        JSpinner.DateEditor dateEditor = new JSpinner.DateEditor(dateSpinner, "dd/MM/yyyy");
+        dateEditor.getTextField().setColumns(10);
+        dateSpinner.setEditor(dateEditor);
+        dateSpinner.setValue(Core.toDate(LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE)));
         status.setFont(status.getFont().deriveFont(Font.PLAIN, 12f));
 
         JPanel form = new JPanel(new GridBagLayout());
@@ -87,7 +94,7 @@ public class EnvioCNSF extends JFrame {
         c.fill = GridBagConstraints.HORIZONTAL;
         addRow(form, c, 0, "Trámite:", filing);
         addRow(form, c, 1, "RFC:", rfcField);
-        addRow(form, c, 2, "Fecha (AAAAMMDD):", dateField);
+        addRow(form, c, 2, "Fecha del aviso:", dateSpinner);
 
         JPanel center = new JPanel(new BorderLayout(0, 10));
         center.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
@@ -145,7 +152,7 @@ public class EnvioCNSF extends JFrame {
             public void changedUpdate(DocumentEvent e) { refresh(); }
         };
         rfcField.getDocument().addDocumentListener(refreshOnEdit);
-        dateField.getDocument().addDocumentListener(refreshOnEdit);
+        dateSpinner.addChangeListener(e -> refresh());
         filing.addActionListener(e -> refresh());
         generateButton.addActionListener(e -> generate());
 
@@ -169,6 +176,7 @@ public class EnvioCNSF extends JFrame {
         menuBar.add(helpMenu);
         setJMenuBar(menuBar);
 
+        getRootPane().setDefaultButton(generateButton);
         refresh();
         pack();
         setMinimumSize(getSize());
@@ -223,13 +231,13 @@ public class EnvioCNSF extends JFrame {
         if (parsed != null) {  // the PDF already has the right name: take the fields from it
             filing.setSelectedItem(parsed.filing);
             rfcField.setText(parsed.rfc);
-            dateField.setText(parsed.date);
+            dateSpinner.setValue(Core.toDate(parsed.date));
         }
         refresh();
     }
 
     private String rfc() { return rfcField.getText().trim().toUpperCase(); }
-    private String date() { return dateField.getText().trim(); }
+    private String date() { return Core.toYyyymmdd((Date) dateSpinner.getValue()); }
     private Core.Filing selectedFiling() { return (Core.Filing) filing.getSelectedItem(); }
 
     private void refresh() {
@@ -307,10 +315,10 @@ public class EnvioCNSF extends JFrame {
                 + "El resultado viene como .zip.apr (aprobado) o .zip.rec (rechazado, con las causas).\n"
                 + "Para abrirlo, quítale la última extensión (.apr o .rec) al nombre.",
                 "Listo", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null,
-                new Object[] {"Abrir SEIVE", "Abrir carpeta", "Cerrar"}, "Abrir SEIVE");
+                new Object[] {"Abrir SEIVE", "Mostrar archivo", "Cerrar"}, "Abrir SEIVE");
         try {
             if (answer == 0) Desktop.getDesktop().browse(URI.create(SEIVE_URL));
-            if (answer == 1) Desktop.getDesktop().open(out.getParent().toFile());
+            if (answer == 1) reveal(out);
         } catch (Exception e) {
             showError(e);
         }
@@ -350,9 +358,36 @@ public class EnvioCNSF extends JFrame {
         }
     }
 
+    /** Opens the file manager with the file selected; falls back to opening its folder. */
+    private static void reveal(Path file) {
+        try {
+            List<String> cmd = Core.revealCommand(System.getProperty("os.name", ""), file);
+            if (cmd != null) {
+                new ProcessBuilder(cmd).start();
+                return;
+            }
+        } catch (IOException e) {
+            // fall through to the generic way
+        }
+        try {
+            Desktop.getDesktop().open(file.getParent().toFile());
+        } catch (Exception ignored) {
+            // nothing else to try
+        }
+    }
+
     private void showError(Throwable e) {
         e.printStackTrace();
-        JOptionPane.showMessageDialog(this, "No se pudo completar la operación:\n" + e, "Error", JOptionPane.ERROR_MESSAGE);
+        Path log = Core.writeErrorLog(version(), e);
+        String message = "No se pudo completar la operación:\n" + e + "\n\n"
+                + "Versión " + version() + " · " + Core.environment() + "\n"
+                + (log != null
+                        ? "El detalle quedó guardado en:\n" + log + "\n\nEnvía ese archivo a " + SUPPORT + "."
+                        : "\nAvisa a " + SUPPORT + ".");
+        Object[] options = log != null ? new Object[] {"Mostrar registro", "Cerrar"} : new Object[] {"Cerrar"};
+        int answer = JOptionPane.showOptionDialog(this, message, "Error", JOptionPane.DEFAULT_OPTION,
+                JOptionPane.ERROR_MESSAGE, null, options, options[0]);
+        if (log != null && answer == 0) reveal(log);
     }
 
     // The RFC is remembered between sessions in EnvioCNSF.properties inside the per-user data directory.

@@ -41,6 +41,21 @@ public class CoreTest {
         check("parse rejects other names", null, Core.parseFileName("factura.pdf"));
         check("parse rejects mismatched word", null, Core.parseFileName("A32_10_6AVISOBAS121220IW120261222.pdf"));
 
+        check("parse rejects impossible date", null, Core.parseFileName("A32_10_6POLIZBAS121220IW120261399.pdf"));
+
+        // the date picker (java.util.Date) must round-trip every day of 2026 to the same YYYYMMDD
+        boolean allDaysRoundTrip = true;
+        for (java.time.LocalDate d = java.time.LocalDate.of(2026, 1, 1); d.getYear() == 2026; d = d.plusDays(1)) {
+            String ymd = d.format(java.time.format.DateTimeFormatter.BASIC_ISO_DATE);
+            if (!ymd.equals(Core.toYyyymmdd(Core.toDate(ymd)))) allDaysRoundTrip = false;
+        }
+        check("date picker round-trips every day of 2026", true, allDaysRoundTrip);
+
+        Path someFile = Paths.get("/x/A32_10_6BAS121220IW120261222.zip.pgp");
+        check("reveal command on macOS", java.util.Arrays.asList("open", "-R", someFile.toString()), Core.revealCommand("Mac OS X", someFile));
+        check("reveal command on Windows", java.util.Arrays.asList("explorer.exe", "/select,", someFile.toString()), Core.revealCommand("Windows 11", someFile));
+        check("no reveal command elsewhere", null, Core.revealCommand("Linux", someFile));
+
         check("valid rfc+date", null, Core.validate("BAS121220IW1", "20261222"));
         check("short rfc rejected", true, Core.validate("BAS12", "20261222") != null);
         check("impossible date rejected", true, Core.validate("BAS121220IW1", "20261399") != null);
@@ -76,6 +91,14 @@ public class CoreTest {
         check("stale temp file purged", false, Files.exists(stale));
         check("fresh temp file kept", true, Files.exists(fresh));
         Files.delete(fresh);
+
+        Path log = Core.writeErrorLog("9.9.9", new IllegalStateException("boom for test"));
+        check("error log written", true, log != null && Files.isRegularFile(log));
+        Core.writeErrorLog("9.9.9", new IllegalStateException("second entry"));
+        String logText = new String(Files.readAllBytes(log), "UTF-8");
+        check("error log has version, message and is appended", true,
+                logText.contains("EnvioCNSF 9.9.9") && logText.contains("boom for test") && logText.contains("second entry"));
+        check("environment describes the machine", true, Core.environment().contains("Java"));
 
         String keyPath = System.getenv("ENVIOCNSF_TEST_PRIVATE_KEY");
         if (keyPath == null) {
