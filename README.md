@@ -33,6 +33,8 @@ File names (positions per the CNSF manual):
 src/Core.java        file names, zip, key handling, calls the CNSF encryption (no GUI)
 src/EnvioCNSF.java   Swing window (drag and drop, next-steps dialog, key menu)
 test/CoreTest.java   plain-Java checks; run by build.sh against the assembled app
+test/make-test-key.sh  throwaway signing key for the encryption check
+AGENTS.md            rules, gotchas and verification status for agents picking the repo up
 vendor/              CNSF jars + public key, unchanged, with SHA256SUMS
 assets/              logo, emblem, app icon (+ make_icon.py)
 docs/                user guides (+ make_docs.py); the generated PDFs are committed
@@ -52,8 +54,8 @@ them in `build/cache`, about 350 MB).
 
 ```sh
 ./build.sh
-# optional: also run the real encryption test
-ENVIOCNSF_TEST_PRIVATE_KEY=/path/to/PrivBAS121220IW1.asc ./build.sh
+# also run the real encryption test, with a throwaway key (never use the company key here)
+ENVIOCNSF_TEST_PRIVATE_KEY=$(test/make-test-key.sh) ./build.sh
 ```
 
 Output: `dist/EnvioCNSF-<version>-Windows.zip` (~30 MB) and `dist/EnvioCNSF-<version>-Mac.zip`
