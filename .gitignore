@@ -1,0 +1,15 @@
+# Build output
+build/
+dist/
+
+# Never commit private keys. The only key file tracked is the CNSF's PUBLIC key in vendor/.
+*.asc
+!vendor/CNSF.asc
+*.pgp
+*.zip
+
+# Intermediate files from the generators
+docs/_*.html
+assets/_*.html
+
+.DS_Store
