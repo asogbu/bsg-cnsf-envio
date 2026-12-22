@@ -65,6 +65,18 @@ public class CoreTest {
         check("user data is under the temp home", true, Core.userDir().startsWith(Paths.get(System.getProperty("user.home"))));
         check("no private key at start", null, Core.privateKey());
 
+        // leftovers from earlier runs are purged by age; fresh files are left alone
+        Path tempDir = Core.userTempDir();
+        Files.createDirectories(tempDir);
+        Path stale = tempDir.resolve("cnsf-stale.zip"), fresh = tempDir.resolve("cnsf-fresh.zip");
+        Files.write(stale, new byte[1]);
+        Files.write(fresh, new byte[1]);
+        Files.setLastModifiedTime(stale, java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis() - 2 * 3600 * 1000L));
+        Core.purgeStaleTemp(tempDir, 3600 * 1000L);
+        check("stale temp file purged", false, Files.exists(stale));
+        check("fresh temp file kept", true, Files.exists(fresh));
+        Files.delete(fresh);
+
         String keyPath = System.getenv("ENVIOCNSF_TEST_PRIVATE_KEY");
         if (keyPath == null) {
             System.out.println("skip real encryption check (set ENVIOCNSF_TEST_PRIVATE_KEY to run it)");
@@ -76,6 +88,9 @@ public class CoreTest {
             Object first = new PGPObjectFactory(PGPUtil.getDecoderStream(Files.newInputStream(out))).nextObject();
             long recipient = ((PGPPublicKeyEncryptedData) ((PGPEncryptedDataList) first).getEncryptedDataObjects().next()).getKeyID();
             check("encrypted for the CNSF key", CNSF_ENCRYPTION_KEY_ID, recipient);
+            try (java.util.stream.Stream<Path> left = Files.list(tempDir)) {
+                check("no temp zip left after generate", 0L, left.count());
+            }
             check("private keys deleted", 1, Core.deletePrivateKeys());
             check("no private key after delete", null, Core.privateKey());
         }

@@ -41,7 +41,7 @@ build.sh             tests + builds both distributable zips
 ```
 
 User data lives outside the app: `~/Library/Application Support/EnvioCNSF` (macOS) or
-`%APPDATA%\EnvioCNSF` (Windows) holds the imported private key and the remembered RFC. This keeps
+`%APPDATA%\EnvioCNSF` (Windows) holds the imported private key, the remembered RFC and a `tmp/` folder for the intermediate zip. This keeps
 the key out of the shared package, and works when macOS runs a downloaded app from a read-only path.
 
 ## Build
@@ -84,3 +84,4 @@ To change guide text or the icon: edit `docs/make_docs.py` / `assets/make_icon.p
 - The apps are unsigned: macOS Gatekeeper and Windows SmartScreen warn on first launch (explained in the guides).
 - SEIVE steps in the dialog and guides come from the CNSF manual (March 2025) and were confirmed by the owner; update them if the portal changes.
 - BouncyCastle 1.40 (2008) is required by the CNSF jar.
+- The CNSF jar never closes the input file it opens. On Windows that blocks deleting the intermediate zip, so `Core` retries after a GC and purges leftovers older than 1 hour on the next run.

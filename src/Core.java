@@ -98,6 +98,7 @@ final class Core {
     }
 
     static Path userKeysDir() { return userDir().resolve("keys"); }
+    static Path userTempDir() { return userDir().resolve("tmp"); }
     static Path publicKey() { return appDir().resolve("keys").resolve("CNSF.asc"); }
 
     /** First private key stored for this user, or null if none has been imported yet. */
@@ -146,7 +147,9 @@ final class Core {
         if (!Files.isRegularFile(publicKey())) throw new IllegalStateException("Falta " + publicKey());
 
         Path target = outDir.resolve(pgpName(f, rfc, date));
-        Path zip = Files.createTempFile("cnsf", ".zip");
+        Files.createDirectories(userTempDir());
+        purgeStaleTemp(userTempDir(), 60 * 60 * 1000L);
+        Path zip = Files.createTempFile(userTempDir(), "cnsf", ".zip");
         try {
             createZip(pdf, f, rfc, date, zip);
             Files.deleteIfExists(target);
@@ -162,7 +165,41 @@ final class Core {
             Files.deleteIfExists(target);
             throw e;
         } finally {
-            try { Files.deleteIfExists(zip); } catch (IOException e) { zip.toFile().deleteOnExit(); }
+            deleteWithRetries(zip);
+        }
+    }
+
+    /**
+     * Deletes a file that the CNSF jar may still hold open. EncryptTest opens its input zip and never
+     * closes it; on Windows that blocks deletion until the stream is garbage collected, so ask for a GC
+     * and retry. If it still fails, purgeStaleTemp removes the file on a later run.
+     */
+    static void deleteWithRetries(Path file) {
+        for (int attempt = 0; attempt < 10; attempt++) {
+            try {
+                Files.deleteIfExists(file);
+                return;
+            } catch (IOException e) {
+                System.gc();
+                try { Thread.sleep(100); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); return; }
+            }
+        }
+    }
+
+    /** Reconciles leftovers of earlier runs (crash, kill, locked file): deletes files older than maxAgeMillis. */
+    static void purgeStaleTemp(Path dir, long maxAgeMillis) {
+        if (!Files.isDirectory(dir)) return;
+        long cutoff = System.currentTimeMillis() - maxAgeMillis;
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(dir)) {
+            for (Path p : ds) {
+                try {
+                    if (Files.isRegularFile(p) && Files.getLastModifiedTime(p).toMillis() < cutoff) Files.deleteIfExists(p);
+                } catch (IOException ignored) {
+                    // still locked: it will be retried on the next run
+                }
+            }
+        } catch (IOException ignored) {
+            // nothing to purge
         }
     }
 }
