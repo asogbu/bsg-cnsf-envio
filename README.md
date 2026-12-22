@@ -80,8 +80,8 @@ To change guide text or the icon: edit `docs/make_docs.py` / `assets/make_icon.p
 
 ## Known limits
 
-- Not tested on Windows yet. Windows 10/11 64-bit only (Java 17).
-- The apps are unsigned: macOS Gatekeeper and Windows SmartScreen warn on first launch (explained in the guides).
+- Windows: tested on Windows 11 24H2 (x64) without Java installed. Windows 10/11 64-bit only (Java 17). Not tested on a Spanish-language Windows.
+- The apps are unsigned. macOS Gatekeeper warns on first launch. On Windows, a `.bat` from a downloaded zip triggers "Open File - Security Warning" (Unknown Publisher; Run / Cancel), verified on Windows 11 24H2; no SmartScreen was seen with the `.bat`. Both are explained in the guides.
 - SEIVE steps in the dialog and guides come from the CNSF manual (March 2025) and were confirmed by the owner; update them if the portal changes.
 - BouncyCastle 1.40 (2008) is required by the CNSF jar.
 - The CNSF jar never closes the input file it opens. On Windows that blocks deleting the intermediate zip, so `Core` retries after a GC and purges leftovers older than 1 hour on the next run.

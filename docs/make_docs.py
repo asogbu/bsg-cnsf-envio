@@ -53,8 +53,13 @@ El aviso aparece porque el programa es interno y no está firmado con un certifi
 <li>Haz <b>clic derecho</b> sobre <span class="f">EnvioCNSF-Windows.zip</span> → <b>Extraer todo…</b> → <b>Extraer</b>. (No lo abras desde dentro del zip.)</li>
 <li>Abre la carpeta <b>EnvioCNSF</b> y haz doble clic en <span class="f">Iniciar-EnvioCNSF.bat</span>.</li>
 </ol>
-<div class="box warn"><b>¿Sale “Windows protegió su PC”?</b> Es normal. Pulsa <b>“Más información”</b> y luego <b>“Ejecutar de todas formas”</b>.
-Aparece porque el programa es interno y no está firmado con un certificado comercial. Solo ocurre la primera vez.</div>
+<div class="box warn"><b>¿Aparece una advertencia de seguridad?</b> Es normal la primera vez. Windows muestra
+<b>“Abrir archivo - Advertencia de seguridad”</b> (en inglés, <i>Open File - Security Warning</i>) y dice que no se pudo
+comprobar el editor, porque el programa es interno y no está firmado con un certificado comercial.
+Pulsa <b>“Ejecutar”</b> (<i>Run</i>). Si no quieres que vuelva a preguntar, desmarca
+<b>“Preguntar siempre antes de abrir este archivo”</b> antes de pulsar Ejecutar.<br>
+Si en tu equipo ves en cambio <b>“Windows protegió su PC”</b>, pulsa <b>“Más información”</b> y luego
+<b>“Ejecutar de todas formas”</b>.</div>
 """,
 }
 
