@@ -43,14 +43,6 @@ public class CoreTest {
 
         check("parse rejects impossible date", null, Core.parseFileName("A32_10_6POLIZBAS121220IW120261399.pdf"));
 
-        // the date picker (java.util.Date) must round-trip every day of 2026 to the same YYYYMMDD
-        boolean allDaysRoundTrip = true;
-        for (java.time.LocalDate d = java.time.LocalDate.of(2026, 1, 1); d.getYear() == 2026; d = d.plusDays(1)) {
-            String ymd = d.format(java.time.format.DateTimeFormatter.BASIC_ISO_DATE);
-            if (!ymd.equals(Core.toYyyymmdd(Core.toDate(ymd)))) allDaysRoundTrip = false;
-        }
-        check("date picker round-trips every day of 2026", true, allDaysRoundTrip);
-
         Path someFile = Paths.get("/x/A32_10_6BAS121220IW120261222.zip.pgp");
         check("reveal command on macOS", java.util.Arrays.asList("open", "-R", someFile.toString()), Core.revealCommand("Mac OS X", someFile));
         check("reveal command on Windows", java.util.Arrays.asList("explorer.exe", "/select,", someFile.toString()), Core.revealCommand("Windows 11", someFile));
@@ -60,6 +52,7 @@ public class CoreTest {
         check("short rfc rejected", true, Core.validate("BAS12", "20261222") != null);
         check("impossible date rejected", true, Core.validate("BAS121220IW1", "20261399") != null);
 
+        check("date picker library bundled", true, Class.forName("com.github.lgooddatepicker.components.DatePicker") != null);
         check("logo bundled", true, EnvioCNSF.class.getResource("/logo.png") != null);
         check("icon bundled", true, EnvioCNSF.class.getResource("/icon.png") != null);
         check("version bundled matches VERSION", new String(Files.readAllBytes(Paths.get("VERSION")), "UTF-8").trim(), EnvioCNSF.version());

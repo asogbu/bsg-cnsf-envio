@@ -1,3 +1,5 @@
+import com.github.lgooddatepicker.components.DatePicker;
+import com.github.lgooddatepicker.components.DatePickerSettings;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
@@ -21,8 +23,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Properties;
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
@@ -37,9 +39,7 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JSpinner;
 import javax.swing.JTextField;
-import javax.swing.SpinnerDateModel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
@@ -64,7 +64,7 @@ public class EnvioCNSF extends JFrame {
     private final JLabel dropZone = new JLabel("", SwingConstants.CENTER);
     private final JComboBox<Core.Filing> filing = new JComboBox<>(Core.Filing.values());
     private final JTextField rfcField = new JTextField(14);
-    private final JSpinner dateSpinner = new JSpinner(new SpinnerDateModel());
+    private final DatePicker datePicker = newDatePicker();
     private final JLabel status = new JLabel(" ");
     private final JButton generateButton = new JButton("Generar archivo cifrado");
     private Path pdf;
@@ -81,10 +81,6 @@ public class EnvioCNSF extends JFrame {
         });
 
         rfcField.setText(loadRfc());
-        JSpinner.DateEditor dateEditor = new JSpinner.DateEditor(dateSpinner, "dd/MM/yyyy");
-        dateEditor.getTextField().setColumns(10);
-        dateSpinner.setEditor(dateEditor);
-        dateSpinner.setValue(Core.toDate(LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE)));
         status.setFont(status.getFont().deriveFont(Font.PLAIN, 12f));
 
         JPanel form = new JPanel(new GridBagLayout());
@@ -94,7 +90,7 @@ public class EnvioCNSF extends JFrame {
         c.fill = GridBagConstraints.HORIZONTAL;
         addRow(form, c, 0, "Trámite:", filing);
         addRow(form, c, 1, "RFC:", rfcField);
-        addRow(form, c, 2, "Fecha del aviso:", dateSpinner);
+        addRow(form, c, 2, "Fecha del aviso:", datePicker);
 
         JPanel center = new JPanel(new BorderLayout(0, 10));
         center.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
@@ -152,7 +148,7 @@ public class EnvioCNSF extends JFrame {
             public void changedUpdate(DocumentEvent e) { refresh(); }
         };
         rfcField.getDocument().addDocumentListener(refreshOnEdit);
-        dateSpinner.addChangeListener(e -> refresh());
+        datePicker.addDateChangeListener(e -> refresh());
         filing.addActionListener(e -> refresh());
         generateButton.addActionListener(e -> generate());
 
@@ -205,6 +201,24 @@ public class EnvioCNSF extends JFrame {
         return new ImageIcon(img.getScaledInstance(width, height, Image.SCALE_SMOOTH));
     }
 
+    /** Calendar picker showing dd/MM/yyyy in Spanish; the file name still uses YYYYMMDD (see date()). */
+    private static DatePicker newDatePicker() {
+        DatePickerSettings settings = new DatePickerSettings(new Locale("es", "MX"));
+        settings.setFormatForDatesCommonEra("dd/MM/yyyy");
+        settings.setAllowEmptyDates(false);   // the file name always needs a date
+        settings.setVisibleClearButton(false);
+        DatePicker picker = new DatePicker(settings);
+        picker.setDate(LocalDate.now());
+        // The default button reads "..." on some looks; use the library's calendar icon so it is obvious.
+        URL icon = DatePicker.class.getResource("/images/datepickerbutton1.png");
+        if (icon != null) {
+            picker.getComponentToggleCalendarButton().setText("");
+            picker.getComponentToggleCalendarButton().setIcon(new ImageIcon(icon));
+        }
+        picker.getComponentToggleCalendarButton().setToolTipText("Abrir calendario");
+        return picker;
+    }
+
     private static void addRow(JPanel p, GridBagConstraints c, int y, String label, JComponent field) {
         c.gridy = y;
         c.gridx = 0;
@@ -231,13 +245,16 @@ public class EnvioCNSF extends JFrame {
         if (parsed != null) {  // the PDF already has the right name: take the fields from it
             filing.setSelectedItem(parsed.filing);
             rfcField.setText(parsed.rfc);
-            dateSpinner.setValue(Core.toDate(parsed.date));
+            datePicker.setDate(LocalDate.parse(parsed.date, DateTimeFormatter.BASIC_ISO_DATE));
         }
         refresh();
     }
 
     private String rfc() { return rfcField.getText().trim().toUpperCase(); }
-    private String date() { return Core.toYyyymmdd((Date) dateSpinner.getValue()); }
+    private String date() {
+        LocalDate d = datePicker.getDate();
+        return d == null ? "" : d.format(DateTimeFormatter.BASIC_ISO_DATE);
+    }
     private Core.Filing selectedFiling() { return (Core.Filing) filing.getSelectedItem(); }
 
     private void refresh() {

@@ -11,10 +11,10 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 VERSION=$(tr -d '[:space:]' < VERSION)
-LIBS=(PGPUIv3.jar bcprov-jdk16-140.jar bcpg-jdk14-140.jar)
+LIBS=(PGPUIv3.jar bcprov-jdk16-140.jar bcpg-jdk14-140.jar LGoodDatePicker-11.2.1.jar)
 JDK_VER="17.0.17_10"; JDK_TAG="jdk-17.0.17%2B10"; JDK_DIR="jdk-17.0.17+10"
 BASE="https://github.com/adoptium/temurin17-binaries/releases/download/$JDK_TAG"
-MODULES="java.base,java.desktop,java.naming,java.sql"   # from: jdeps over the app and the jars
+MODULES="java.base,java.desktop,java.naming,java.sql"   # from: jdeps over the app and the jars (the date picker adds java.logging, already pulled in by java.desktop)
 
 HOST_JDK="$(dirname "$(dirname "$(readlink -f "$(which jlink)")")")"
 grep -q 'JAVA_VERSION="17.0.17"' "$HOST_JDK/release" || { echo "Active JDK must be 17.0.17 (found: $HOST_JDK)"; exit 1; }
@@ -54,6 +54,7 @@ jar cfm build/app/EnvioCNSF.jar build/manifest.txt -C build/classes . -C assets 
 for j in "${LIBS[@]}"; do cp "vendor/$j" build/app/lib/; done
 cp vendor/CNSF.asc build/app/keys/CNSF.asc
 cp assets/icon.png build/app/icon.png
+mkdir -p build/app/licenses && cp vendor/LGoodDatePicker-LICENSE.txt build/app/licenses/   # MIT requires shipping the notice
 
 # --- tests against the assembled app (temp user.home: real user data is never touched)
 TEST_HOME=$(mktemp -d)

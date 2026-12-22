@@ -35,7 +35,7 @@ src/EnvioCNSF.java   Swing window (drag and drop, next-steps dialog, key menu)
 test/CoreTest.java   plain-Java checks; run by build.sh against the assembled app
 test/make-test-key.sh  throwaway signing key for the encryption check
 AGENTS.md            rules, gotchas and verification status for agents picking the repo up
-vendor/              CNSF jars + public key, unchanged, with SHA256SUMS
+vendor/              pinned third-party files, unchanged, with SHA256SUMS: CNSF jars + public key, LGoodDatePicker (MIT)
 assets/              logo, emblem, app icon (+ make_icon.py)
 docs/                user guides (+ make_docs.py); the generated PDFs are committed
 VERSION              single source of the version number
@@ -85,5 +85,5 @@ To change guide text or the icon: edit `docs/make_docs.py` / `assets/make_icon.p
 - Windows: tested on Windows 11 24H2 (x64) without Java installed. Windows 10/11 64-bit only (Java 17). Not tested on a Spanish-language Windows.
 - The apps are unsigned. macOS Gatekeeper warns on first launch. On Windows, a `.bat` from a downloaded zip triggers "Open File - Security Warning" (Unknown Publisher; Run / Cancel), verified on Windows 11 24H2; no SmartScreen was seen with the `.bat`. Both are explained in the guides.
 - SEIVE steps in the dialog and guides come from the CNSF manual (March 2025) and were confirmed by the owner; update them if the portal changes.
-- BouncyCastle 1.40 (2008) is required by the CNSF jar.
+- BouncyCastle 1.40 (2008) is required by the CNSF jar. LGoodDatePicker 11.2.1 (calendar) has had no release since 2021; it is pinned in `vendor/` and its MIT notice ships in each zip under `licenses/`.
 - The CNSF jar never closes the input file it opens. On Windows that blocks deleting the intermediate zip, so `Core` retries after a GC and purges leftovers older than 1 hour on the next run.

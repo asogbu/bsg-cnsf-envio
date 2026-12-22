@@ -11,11 +11,9 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -81,16 +79,6 @@ final class Core {
             return "La fecha debe tener formato AAAAMMDD y ser una fecha real (ej. 20261222).";
         }
         return null;
-    }
-
-    /** The date picker works with java.util.Date; file names use YYYYMMDD. Both directions use the local zone. */
-    static String toYyyymmdd(Date d) {
-        return d.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().format(DateTimeFormatter.BASIC_ISO_DATE);
-    }
-
-    static Date toDate(String yyyymmdd) {
-        return Date.from(LocalDate.parse(yyyymmdd, DateTimeFormatter.BASIC_ISO_DATE)
-                .atStartOfDay(ZoneId.systemDefault()).toInstant());
     }
 
     /** Command that opens the file manager with the file selected, or null when the OS has no such command. */

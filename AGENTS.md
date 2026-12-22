@@ -23,8 +23,9 @@ vendor/verify-vendor.sh        # manual: compare vendor/ with the files the CNSF
 - **No GitHub write action** (push, tag, release, repo changes) without the owner's explicit OK in the conversation.
 - **Language:** code, comments, file names, README, commit messages in English. Everything the user sees
   (app text, guides, error messages) in Spanish.
-- **`vendor/` is immutable.** Those are the CNSF's own files; the build fails if they differ from `vendor/SHA256SUMS`.
-  Do not "upgrade" BouncyCastle: the CNSF jar is built against 1.40 and the tool depends on its exact behavior.
+- **`vendor/` is immutable.** The CNSF's own files plus the pinned LGoodDatePicker jar; the build fails if they differ
+  from `vendor/SHA256SUMS`. Do not "upgrade" BouncyCastle: the CNSF jar is built against 1.40 and the tool depends on
+  its exact behavior. LGoodDatePicker's MIT notice must keep shipping in the zips (`licenses/`).
 - **The version lives only in `VERSION`.** `build.sh` propagates it (zip names, `Info.plist`, `version.txt`, guide footer).
 - **Do not commit `dist/` or `build/`.** Releases carry the zips (`gh release create`). Zips are not byte-reproducible
   (timestamps), so the release assets, not a local rebuild, are the source of truth for a shipped version.
