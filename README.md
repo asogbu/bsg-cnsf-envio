@@ -82,8 +82,8 @@ To change guide text or the icon: edit `docs/make_docs.py` / `assets/make_icon.p
 
 ## Known limits
 
-- Windows: tested on Windows 11 24H2 (x64) without Java installed. Windows 10/11 64-bit only (Java 17). Not tested on a Spanish-language Windows.
-- The apps are unsigned. macOS Gatekeeper warns on first launch. On Windows, a `.bat` from a downloaded zip triggers "Open File - Security Warning" (Unknown Publisher; Run / Cancel), verified on Windows 11 24H2; no SmartScreen was seen with the `.bat`. Both are explained in the guides.
+- Windows: tested on Windows Server 2025 (build 10.0.26100, x64, English locale; same codebase as Windows 11 24H2) without Java installed. Intended for Windows 10/11 64-bit (Java 17); not tested on a real Windows 10/11 desktop or on a Spanish-language Windows.
+- The apps are unsigned. macOS Gatekeeper warns on first launch. On Windows, a `.bat` from a downloaded zip triggers "Open File - Security Warning" (Unknown Publisher; Run / Cancel), verified on Windows Server 2025; no SmartScreen was seen with the `.bat`. Both are explained in the guides.
 - SEIVE steps in the dialog and guides come from the CNSF manual (March 2025) and were confirmed by the owner; update them if the portal changes.
 - BouncyCastle 1.40 (2008) is required by the CNSF jar. LGoodDatePicker 11.2.1 (calendar) has had no release since 2021; it is pinned in `vendor/` and its MIT notice ships in each zip under `licenses/`.
 - The CNSF jar never closes the input file it opens. On Windows that blocks deleting the intermediate zip, so `Core` retries after a GC and purges leftovers older than 1 hour on the next run.

@@ -41,6 +41,7 @@ vendor/verify-vendor.sh        # manual: compare vendor/ with the files the CNSF
 - **User data lives outside the app** (`~/Library/Application Support/EnvioCNSF`, `%APPDATA%\EnvioCNSF`): macOS runs
   downloaded apps from a read-only translocated path, and the private key must not travel inside the shared package.
 - **`EncryptTest` is called with an empty passphrase**, exactly as the CNSF GUI does; the company key has none.
+- **The `jlink` runtime must include `jdk.localedata`** (with `--include-locales=en,es`), or Java only knows English month and day names and the Spanish calendar silently shows English. Check the packaged runtime, not the full JDK: tests that use the full JDK hide this.
 - Code compiles to **Java 8 bytecode** (`--release 8`) but ships a **Java 17** runtime trimmed with `jlink` to
   `java.base,java.desktop,java.naming,java.sql` (found with `jdeps`). If you add a dependency, recompute the module list.
 - Classes are in the default package and package-private; tests live in the same (default) package and run against the
@@ -50,10 +51,10 @@ vendor/verify-vendor.sh        # manual: compare vendor/ with the files the CNSF
 ## What was verified, and what was not
 
 - Verified: automated checks in `build.sh` (names, zip has only the PDF, output is encrypted for the CNSF key
-  `c02c55a380fcac0c`); Windows 11 24H2 x64 with no Java (launch, drag and drop, key import/delete, generate/replace,
+  `c02c55a380fcac0c`); Windows Server 2025 (build 26100, x64, English locale; NOT a Windows 11 desktop) with no Java (launch, drag and drop, key import/delete, generate/replace,
   temp cleanup, security warning on a downloaded `.bat`); macOS Apple Silicon (quarantined download); Intel runtime
   only under Rosetta.
-- **Not verified:** a real upload to SEIVE (planned for 2027); Windows 10; Spanish-language Windows (the guide's Spanish
+- **Not verified:** a real upload to SEIVE (planned for 2027); a real Windows 10/11 desktop; Spanish-language Windows (the guide's Spanish
   wording of the security warning is the usual translation, not observed); macOS Intel natively.
 - SEIVE facts: login `https://seive.cnsf.gob.mx/Account/Login`; username is the company RFC; verification codes and
   CNSF replies go to the company mailbox shown in the app and guides. The CNSF agents manual (March 2025) is partly

@@ -91,7 +91,7 @@ Si no la tienes, se descarga en el SEIVE: <b>Perfil → Llave</b>.</li>
 <ol class="steps">
 <li><b>Arrastra el PDF</b> a la ventana (o haz clic en el recuadro y elígelo).</li>
 <li><b>Revisa los datos</b> que aparecen: <i>Trámite</i>, <i>RFC</i> y <i>Fecha del aviso</i> (la fecha del aviso a la CNSF, por ejemplo <span class="f">22/12/2026</span>;
-haz clic en el botón del calendario y elige el día, o escríbela como 22/12/2026). Si el PDF ya se llama <span class="f">A32_10_6POLIZ…</span> o <span class="f">A32_11_1AVISO…</span>, se llenan solos.
+haz clic en el botón del calendario y elige el día, o pulsa «Hoy», o escríbela como 22/12/2026). Si el PDF ya se llama <span class="f">A32_10_6POLIZ…</span> o <span class="f">A32_11_1AVISO…</span>, se llenan solos.
 La primera vez, el programa te pedirá la <b>llave privada</b>: selecciónala y listo, no vuelve a preguntar.</li>
 <li>Pulsa <b>“Generar archivo cifrado”</b>.</li>
 </ol>

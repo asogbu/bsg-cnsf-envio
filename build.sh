@@ -14,7 +14,8 @@ VERSION=$(tr -d '[:space:]' < VERSION)
 LIBS=(PGPUIv3.jar bcprov-jdk16-140.jar bcpg-jdk14-140.jar LGoodDatePicker-11.2.1.jar)
 JDK_VER="17.0.17_10"; JDK_TAG="jdk-17.0.17%2B10"; JDK_DIR="jdk-17.0.17+10"
 BASE="https://github.com/adoptium/temurin17-binaries/releases/download/$JDK_TAG"
-MODULES="java.base,java.desktop,java.naming,java.sql"   # from: jdeps over the app and the jars (the date picker adds java.logging, already pulled in by java.desktop)
+MODULES="java.base,java.desktop,java.naming,java.sql,jdk.localedata"   # jdeps over the app and jars, plus jdk.localedata: without it Java only knows English month/day names
+LOCALES="en,es"                                                          # keep only the languages the app needs (jdk.localedata ships ~30)
 
 HOST_JDK="$(dirname "$(dirname "$(readlink -f "$(which jlink)")")")"
 grep -q 'JAVA_VERSION="17.0.17"' "$HOST_JDK/release" || { echo "Active JDK must be 17.0.17 (found: $HOST_JDK)"; exit 1; }
@@ -33,7 +34,7 @@ fetch() {  # fetch <file>: download from Temurin and verify the official sha256
 }
 runtime() {  # runtime <jmods> <output>: minimal Java runtime
   rm -rf "$2"
-  jlink --module-path "$1" --add-modules "$MODULES" --strip-debug --no-header-files --no-man-pages --compress=2 --output "$2"
+  jlink --module-path "$1" --add-modules "$MODULES" --include-locales="$LOCALES" --strip-debug --no-header-files --no-man-pages --compress=2 --output "$2"
 }
 
 # --- jmods for each target
