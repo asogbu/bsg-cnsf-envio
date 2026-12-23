@@ -14,7 +14,7 @@ VERSION=$(tr -d '[:space:]' < VERSION)
 LIBS=(PGPUIv3.jar bcprov-jdk16-140.jar bcpg-jdk14-140.jar LGoodDatePicker-11.2.1.jar)
 JDK_VER="17.0.17_10"; JDK_TAG="jdk-17.0.17%2B10"; JDK_DIR="jdk-17.0.17+10"
 BASE="https://github.com/adoptium/temurin17-binaries/releases/download/$JDK_TAG"
-MODULES="java.base,java.desktop,java.naming,java.sql,jdk.localedata"   # jdeps over the app and jars, plus jdk.localedata: without it Java only knows English month/day names
+MODULES="java.base,java.desktop,java.naming,java.sql,jdk.localedata,jdk.crypto.ec"   # jdeps over the app and jars, plus jdk.localedata (without it Java only knows English month/day names) and jdk.crypto.ec (without it HTTPS to GitHub fails for the update check)
 LOCALES="en,es"                                                          # keep only the languages the app needs (jdk.localedata ships ~30)
 
 HOST_JDK="$(dirname "$(dirname "$(readlink -f "$(which jlink)")")")"

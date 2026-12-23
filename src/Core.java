@@ -1,7 +1,10 @@
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.net.HttpURLConnection;
 import java.net.URISyntaxException;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -237,6 +240,98 @@ final class Core {
             }
         } catch (IOException ignored) {
             // nothing to purge
+        }
+    }
+
+    // --- update check: tells the user a newer release exists; it never installs anything.
+
+    static final String RELEASES_API = "https://api.github.com/repos/asogbu/bsg-cnsf-envio/releases/latest";
+    static final String RELEASES_PAGE = "https://github.com/asogbu/bsg-cnsf-envio/releases/latest";
+    /** Only download links under this prefix are ever opened. */
+    static final String DOWNLOAD_PREFIX = "https://github.com/asogbu/bsg-cnsf-envio/releases/download/";
+
+    /** A newer release. {@code direct} is true when {@code url} is the zip for this OS, false for the release page. */
+    static final class Update {
+        final String version;
+        final String url;
+        final boolean direct;
+        Update(String version, String url, boolean direct) { this.version = version; this.url = url; this.direct = direct; }
+    }
+
+    /** Dotted numeric version ("1.0.10") as numbers, or null for anything else (e.g. "dev"). */
+    private static int[] versionParts(String v) {
+        if (v == null || !v.matches("\\d{1,6}(\\.\\d{1,6})*")) return null;
+        String[] parts = v.split("\\.");
+        int[] out = new int[parts.length];
+        for (int i = 0; i < parts.length; i++) out[i] = Integer.parseInt(parts[i]);
+        return out;
+    }
+
+    /** True when {@code latest} is a higher version than {@code current}; false if either is not a plain number version. */
+    static boolean isNewer(String current, String latest) {
+        int[] a = versionParts(current), b = versionParts(latest);
+        if (a == null || b == null) return false;
+        for (int i = 0; i < Math.max(a.length, b.length); i++) {
+            int x = i < a.length ? a[i] : 0, y = i < b.length ? b[i] : 0;
+            if (x != y) return y > x;
+        }
+        return false;
+    }
+
+    /** Reads the GitHub "latest release" JSON; returns the update for this OS, or null when there is none. */
+    static Update findUpdate(String json, String current, String osName) {
+        Matcher tag = Pattern.compile("\"tag_name\"\\s*:\\s*\"v?([^\"]+)\"").matcher(json);
+        if (!tag.find() || !isNewer(current, tag.group(1))) return null;
+        String version = tag.group(1);
+        String os = osName.toLowerCase();
+        String word = os.contains("win") ? "Windows" : os.contains("mac") ? "Mac" : null;
+        if (word == null) return null;
+        Matcher asset = Pattern.compile("\"browser_download_url\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
+        while (asset.find()) {
+            String url = asset.group(1);
+            if (url.startsWith(DOWNLOAD_PREFIX) && url.endsWith("-" + word + ".zip")) return new Update(version, url, true);
+        }
+        return new Update(version, RELEASES_PAGE, false);
+    }
+
+    /** Asks GitHub for the latest release. Returns null on any failure or when this build is up to date or "dev". */
+    static Update checkForUpdate(String current, String osName) {
+        if (versionParts(current) == null) return null;
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL(RELEASES_API).openConnection();
+            c.setConnectTimeout(4000);
+            c.setReadTimeout(4000);
+            c.setRequestProperty("Accept", "application/vnd.github+json");
+            c.setRequestProperty("User-Agent", "EnvioCNSF/" + current);
+            if (c.getResponseCode() != 200) return null;
+            try (InputStream in = c.getInputStream()) {
+                java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
+                byte[] chunk = new byte[8192];
+                for (int n; (n = in.read(chunk)) > 0 && buf.size() < (1 << 20);) buf.write(chunk, 0, n);
+                return findUpdate(buf.toString("UTF-8"), current, osName);
+            }
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static Path updateDismissedFile() { return userDir().resolve("update-dismissed.txt"); }
+
+    /** True if the user chose "Más tarde" today, so the notice is not repeated on every launch. */
+    static boolean updateDismissedToday() {
+        try {
+            return new String(Files.readAllBytes(updateDismissedFile()), StandardCharsets.UTF_8).trim().equals(LocalDate.now().toString());
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    static void dismissUpdateToday() {
+        try {
+            Files.createDirectories(userDir());
+            Files.write(updateDismissedFile(), LocalDate.now().toString().getBytes(StandardCharsets.UTF_8));
+        } catch (Exception ignored) {
+            // Not writable: the notice simply shows again next launch.
         }
     }
 }

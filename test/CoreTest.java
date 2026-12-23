@@ -110,6 +110,34 @@ public class CoreTest {
             check("private keys deleted", 1, Core.deletePrivateKeys());
             check("no private key after delete", null, Core.privateKey());
         }
+        // --- update check (pure parts; the network call is checked by hand, see AGENTS.md)
+        check("1.0.9 -> 1.0.10 is newer", true, Core.isNewer("1.0.9", "1.0.10"));
+        check("1.0.1 -> 1.1.0 is newer", true, Core.isNewer("1.0.1", "1.1.0"));
+        check("1.1 equals 1.1.0", false, Core.isNewer("1.1", "1.1.0"));
+        check("same version is not newer", false, Core.isNewer("1.0.1", "1.0.1"));
+        check("older release is not newer", false, Core.isNewer("1.1.0", "1.0.9"));
+        check("dev build never updates", false, Core.isNewer("dev", "9.9.9"));
+        check("garbage tag is ignored", false, Core.isNewer("1.0.1", "1.0.2-beta"));
+        String json = "{\"url\":\"x\",\"tag_name\":\"v1.1.0\",\"assets\":[{\"browser_download_url\":\""
+                + Core.DOWNLOAD_PREFIX + "v1.1.0/EnvioCNSF-1.1.0-Mac.zip\"},{\"browser_download_url\":\""
+                + Core.DOWNLOAD_PREFIX + "v1.1.0/EnvioCNSF-1.1.0-Windows.zip\"}]}";
+        Core.Update win = Core.findUpdate(json, "1.0.1", "Windows 11");
+        check("windows gets the Windows zip", Core.DOWNLOAD_PREFIX + "v1.1.0/EnvioCNSF-1.1.0-Windows.zip", win.url);
+        check("windows update is direct", true, win.direct);
+        check("update version", "1.1.0", win.version);
+        check("mac gets the Mac zip", Core.DOWNLOAD_PREFIX + "v1.1.0/EnvioCNSF-1.1.0-Mac.zip", Core.findUpdate(json, "1.0.1", "Mac OS X").url);
+        check("up to date gives no update", null, Core.findUpdate(json, "1.1.0", "Windows 11"));
+        check("linux gives no update", null, Core.findUpdate(json, "1.0.1", "Linux"));
+        Core.Update fallback = Core.findUpdate("{\"tag_name\":\"v1.1.0\",\"assets\":[]}", "1.0.1", "Mac OS X");
+        check("no matching asset falls back to the release page", Core.RELEASES_PAGE, fallback.url);
+        check("fallback is not direct", false, fallback.direct);
+        String foreign = "{\"tag_name\":\"v1.1.0\",\"assets\":[{\"browser_download_url\":\"https://evil.example/EnvioCNSF-1.1.0-Mac.zip\"}]}";
+        check("download links outside the repo are refused", Core.RELEASES_PAGE, Core.findUpdate(foreign, "1.0.1", "Mac OS X").url);
+        check("dev build skips the network check", null, Core.checkForUpdate("dev", "Mac OS X"));
+        check("not dismissed at first", false, Core.updateDismissedToday());
+        Core.dismissUpdateToday();
+        check("dismissed after Más tarde", true, Core.updateDismissedToday());
+
         if (failures > 0) {
             System.out.println(failures + " check(s) failed");
             System.exit(1);

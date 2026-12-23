@@ -135,6 +135,7 @@ La primera vez, el programa te pedirá la <b>llave privada</b>: selecciónala y 
 <ul>
 <li>La <b>llave privada es confidencial</b>: no la mandes por correo ni por chat abierto. Con ella se puede firmar a nombre de la empresa.</li>
 <li>El programa la guarda solo en esta computadora. Si dejas de usarlo, borra la llave con el menú <b>Llave → Borrar llave privada de esta computadora…</b></li>
+<li>Al abrirse, el programa consulta en GitHub si hay una versión nueva. Solo lee el número de versión; no envía tus archivos ni tus datos. Si hay una, te lo avisa y puedes descargarla. Si no hay internet, no pasa nada.</li>
 <li>Para desinstalar el programa, basta borrar su carpeta.</li>
 <li>El programa <b>no revisa el contenido</b> del PDF. Antes de subirlo, confirma que es el documento correcto.</li>
 </ul>

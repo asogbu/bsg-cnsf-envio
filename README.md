@@ -60,7 +60,7 @@ ENVIOCNSF_TEST_PRIVATE_KEY=$(test/make-test-key.sh) ./build.sh
 
 Output: `dist/EnvioCNSF-<version>-Windows.zip` (~30 MB) and `dist/EnvioCNSF-<version>-Mac.zip`
 (~60 MB; two runtimes, Apple Silicon and Intel). The app is compiled for Java 8; the runtimes are
-Java 17 trimmed with `jlink` to `java.base,java.desktop,java.naming,java.sql`.
+Java 17 trimmed with `jlink` to `java.base,java.desktop,java.naming,java.sql,jdk.localedata,jdk.crypto.ec`.
 
 To change guide text or the icon: edit `docs/make_docs.py` / `assets/make_icon.py` and run it
 (needs Google Chrome), then commit the regenerated files.

@@ -435,6 +435,44 @@ public class EnvioCNSF extends JFrame {
 
     public static void main(String[] args) throws Exception {
         UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-        SwingUtilities.invokeLater(() -> new EnvioCNSF().setVisible(true));
+        SwingUtilities.invokeLater(() -> {
+            EnvioCNSF window = new EnvioCNSF();
+            window.setVisible(true);
+            window.checkForUpdateInBackground();
+        });
+    }
+
+    /** Looks for a newer release off the UI thread; any failure is silent so filing never depends on the network. */
+    private void checkForUpdateInBackground() {
+        if (Core.updateDismissedToday() || !java.awt.Desktop.isDesktopSupported()
+                || !java.awt.Desktop.getDesktop().isSupported(java.awt.Desktop.Action.BROWSE)) return;
+        Thread t = new Thread(() -> {
+            Core.Update update = Core.checkForUpdate(version(), System.getProperty("os.name", ""));
+            if (update != null) SwingUtilities.invokeLater(() -> offerUpdate(update));
+        }, "update-check");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void offerUpdate(Core.Update update) {
+        String os = System.getProperty("os.name", "").toLowerCase().contains("win") ? "Windows" : "Mac";
+        String action = update.direct
+                ? "Se descargará el archivo para " + os + ". Descomprímelo y abre la versión nueva."
+                : "Se abrirá la página de descarga.";
+        Object[] options = {"Descargar", "Más tarde"};
+        int answer = JOptionPane.showOptionDialog(this,
+                "Hay una versión nueva disponible (" + update.version + ").\nUsas la " + version() + ".\n\n"
+                        + action + " Tus llaves y tu RFC se conservan.",
+                "Versión nueva", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options, options[0]);
+        if (answer != 0) {
+            Core.dismissUpdateToday();
+            return;
+        }
+        try {
+            java.awt.Desktop.getDesktop().browse(java.net.URI.create(update.url));
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "No se pudo abrir el navegador. Descarga la versión nueva desde:\n" + Core.RELEASES_PAGE,
+                    "Versión nueva", JOptionPane.WARNING_MESSAGE);
+        }
     }
 }
