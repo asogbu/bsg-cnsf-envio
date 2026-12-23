@@ -25,12 +25,13 @@ vendor/verify-vendor.sh        # manual: compare vendor/ with the files the CNSF
   (app text, guides, error messages) in Spanish.
 - **`vendor/` is immutable.** The CNSF's own files plus the pinned LGoodDatePicker jar; the build fails if they differ
   from `vendor/SHA256SUMS`. Do not "upgrade" BouncyCastle: the CNSF jar is built against 1.40 and the tool depends on
-  its exact behavior. LGoodDatePicker's MIT notice must keep shipping in the zips (`licenses/`).
+  its exact behavior. The MIT notices for LGoodDatePicker (`vendor/`) and BouncyCastle (`licenses/`) must keep shipping in the zips.
 - **The version lives only in `VERSION`.** `build.sh` propagates it (zip names, `Info.plist`, `version.txt`, guide footer).
 - **Do not commit `dist/` or `build/`.** Releases carry the zips (`gh release create`). Zips are not byte-reproducible
   (timestamps), so the release assets, not a local rebuild, are the source of truth for a shipped version.
-- The repo stays **private**: the CNSF jar has no license text we could find, and the app embeds internal contacts.
-  Users receive the zip by link, not through GitHub.
+- The repo is **public** (our code is MIT, see `LICENSE`; `vendor/` keeps its own terms). Accepted risk: the CNSF jar has no
+  license text we could find. If the CNSF asks for removal, delete `PGPUIv3.jar` from `vendor/` and the git history, and make
+  `build.sh` download it (`vendor/verify-vendor.sh` already knows the URL). Users still receive the zip by link.
 
 ## Gotchas already paid for
 

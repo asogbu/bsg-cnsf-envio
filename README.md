@@ -71,7 +71,7 @@ To change guide text or the icon: edit `docs/make_docs.py` / `assets/make_icon.p
 2. `./build.sh`
 3. `git tag v<version> && git push --tags`
 4. `gh release create v<version> dist/*.zip --title v<version> --notes "..."`
-5. Share the zip with the user by link (the repo is private; users do not need a GitHub account).
+5. Share the zip with the user by link (users do not need a GitHub account).
 
 ## Security
 
@@ -85,5 +85,9 @@ To change guide text or the icon: edit `docs/make_docs.py` / `assets/make_icon.p
 - Windows: tested on Windows Server 2025 (build 10.0.26100, x64, English locale; same codebase as Windows 11 24H2) without Java installed. Intended for Windows 10/11 64-bit (Java 17); not tested on a real Windows 10/11 desktop or on a Spanish-language Windows.
 - The apps are unsigned. macOS Gatekeeper warns on first launch. On Windows, a `.bat` from a downloaded zip triggers "Open File - Security Warning" (Unknown Publisher; Run / Cancel), verified on Windows Server 2025; no SmartScreen was seen with the `.bat`. Both are explained in the guides.
 - SEIVE steps in the dialog and guides come from the CNSF manual (March 2025) and were confirmed by the owner; update them if the portal changes.
-- BouncyCastle 1.40 (2008) is required by the CNSF jar. LGoodDatePicker 11.2.1 (calendar) has had no release since 2021; it is pinned in `vendor/` and its MIT notice ships in each zip under `licenses/`.
+- BouncyCastle 1.40 (2008) is required by the CNSF jar. LGoodDatePicker 11.2.1 (calendar) has had no release since 2021; it is pinned in `vendor/` and the MIT notices of both ship in each zip under `licenses/`.
 - The CNSF jar never closes the input file it opens. On Windows that blocks deleting the intermediate zip, so `Core` retries after a GC and purges leftovers older than 1 hour on the next run.
+
+## License
+
+The code in this repository is MIT licensed (see `LICENSE`). That covers our own code only. `vendor/` keeps the terms of its original authors: the CNSF files have no license text, BouncyCastle and LGoodDatePicker are MIT-style.

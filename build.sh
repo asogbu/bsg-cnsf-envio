@@ -55,7 +55,7 @@ jar cfm build/app/EnvioCNSF.jar build/manifest.txt -C build/classes . -C assets 
 for j in "${LIBS[@]}"; do cp "vendor/$j" build/app/lib/; done
 cp vendor/CNSF.asc build/app/keys/CNSF.asc
 cp assets/icon.png build/app/icon.png
-mkdir -p build/app/licenses && cp vendor/LGoodDatePicker-LICENSE.txt build/app/licenses/   # MIT requires shipping the notice
+mkdir -p build/app/licenses && cp vendor/LGoodDatePicker-LICENSE.txt licenses/BouncyCastle-LICENSE.txt build/app/licenses/   # MIT requires shipping the notices
 
 # --- tests against the assembled app (temp user.home: real user data is never touched)
 TEST_HOME=$(mktemp -d)

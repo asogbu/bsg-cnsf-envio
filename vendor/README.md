@@ -13,4 +13,4 @@ changed since 2013/2015.
 `SHA256SUMS` records the hashes; `build.sh` refuses to build if they do not match.
 `./verify-vendor.sh` re-downloads the official files and compares them (manual check, not part of the build).
 
-No license text was found on the CNSF page for the CNSF files. This repository is private for that reason.
+No license text was found on the CNSF page for the CNSF files. The repository is public anyway; the risk is a takedown request, see `AGENTS.md`.
